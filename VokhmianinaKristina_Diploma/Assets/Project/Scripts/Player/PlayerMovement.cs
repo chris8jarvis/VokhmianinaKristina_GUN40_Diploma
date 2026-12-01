@@ -57,10 +57,14 @@ namespace Project.Player
             Vector3 moveVector = Vector3.forward * _currentSpeed;
 
             //Смена полос (по горизонтали)
-            if (_inputHandler.MoveInput.x > 0.5f)
+            if (_inputHandler.MoveRightPressed)
+            {
                 _currentLane = Mathf.Min(_currentLane + 1, 2);
-            else if (_inputHandler.MoveInput.x < -0.5f)
+            }
+            else if (_inputHandler.MoveLeftPressed)
+            {
                 _currentLane = Mathf.Max(_currentLane - 1, 0);
+            }
 
             float targetX = (_currentLane - 1) * laneDistance;
             moveVector.x = (targetX - transform.position.x) * sideSpeed;
