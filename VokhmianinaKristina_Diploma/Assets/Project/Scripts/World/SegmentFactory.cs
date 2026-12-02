@@ -1,5 +1,6 @@
 using UnityEngine;
 using Zenject;
+using Project.Core;
 
 namespace Project.World
 {
@@ -10,18 +11,21 @@ namespace Project.World
         private readonly SlideObstacle.Pool _slidePool;
         private readonly Coin.Pool _coinPool;
         private readonly float _laneDistance = 3f;
+        private readonly Bonus.Pool _bonusPool;
 
         
         public SegmentFactory(
         LowObstacle.Pool lowPool,
         HighObstacle.Pool highPool,
         SlideObstacle.Pool slidePool,
-        Coin.Pool coinPool)
+        Coin.Pool coinPool,
+        Bonus.Pool bonusPool)
         {
             _lowPool = lowPool;
             _highPool = highPool;
             _slidePool = slidePool;
             _coinPool = coinPool;
+            _bonusPool = bonusPool;
         }
 
         //Метод, выдающий препятствия
@@ -85,6 +89,21 @@ namespace Project.World
                 if (segment != null) 
                 {
                     segment.AddObject(coin);
+                }
+            }
+
+            //Спавн бонусов
+            if (Random.Range(0f, 1f) < 0.1f)
+            {
+                Bonus bonus = _bonusPool.Spawn();
+                int bonusLane = Random.Range(0, 3);
+                float bonusX = (bonusLane - 1) * _laneDistance;
+                
+                bonus.transform.position = new Vector3(bonusX, 1f, segmentTransform.position.z + zPosition + 10f);
+                
+                if (segment != null) 
+                {
+                    segment.AddObject(bonus);
                 }
             }
         }

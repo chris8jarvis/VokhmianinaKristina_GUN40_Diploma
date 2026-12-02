@@ -2940,6 +2940,7 @@ MonoBehaviour:
   _highObstaclePrefab: {fileID: 5723123284718553597, guid: 42b1e3a0efe01214281698e1d143d3f7, type: 3}
   _slideObstaclePrefab: {fileID: 2468449697880859058, guid: 99006cbe37e8232418301a42a83f1b11, type: 3}
   _coinPrefab: {fileID: 8845587914979613986, guid: 2743ab433aaf3f845999383859a35b53, type: 3}
+  _magnetBonusPrefab: {fileID: 7400859573546594727, guid: 5b41fa6e2e57eb043bcc87ad961ed4d9, type: 3}
 --- !u!4 &974994730
 Transform:
   m_ObjectHideFlags: 0

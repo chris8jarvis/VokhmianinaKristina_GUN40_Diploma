@@ -10,6 +10,8 @@ namespace Project.Player
         [SerializeField] private float _baseRadius = 5f; 
         [SerializeField] private float _pullSpeed = 20f; 
 
+        private float _temporaryTimer = 0f; //Таймер для временного бонуса
+        private bool _isTemporaryActive = false; //Флаг, что бонус активен
         private float _currentRadius;
         private Collider[] _hitColliders = new Collider[20]; //Массив для результатов поиска
 
@@ -29,8 +31,34 @@ namespace Project.Player
             }
         }
 
+        public void ActivateTemporary(float duration)
+        {
+            _isTemporaryActive = true;
+            _temporaryTimer = duration;
+            
+            //Включаем радиус (если он был 0)
+            if (_currentRadius <= 0) 
+            {
+                _currentRadius = _baseRadius; //Базовый радиус (например, 5)
+            }
+            
+            Debug.Log($"Магнит активирован на {duration} секунд");
+        }
+
         private void Update()
         {
+            if (_isTemporaryActive)
+            {
+                _temporaryTimer -= Time.deltaTime;
+                
+                if (_temporaryTimer <= 0)
+                {
+                    _isTemporaryActive = false;
+                    _currentRadius = 0f;
+                    Debug.Log("Временный магнит закончился");
+                }
+            }
+
             //Ищем все коллайдеры в радиусе от центра игрока
             int numFound = Physics.OverlapSphereNonAlloc(transform.position, _currentRadius, _hitColliders);
 

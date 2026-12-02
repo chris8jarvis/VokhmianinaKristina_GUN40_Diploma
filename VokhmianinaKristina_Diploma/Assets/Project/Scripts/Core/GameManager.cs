@@ -88,6 +88,7 @@ namespace Project.Core
             _player.OnPlayerDied += HandleGameOver;
 
             _signalBus.Subscribe<CoinCollectedSignal>(AddCoin);
+            _signalBus.Subscribe<BonusCollectedSignal>(OnBonusCollected);
             
             Time.timeScale = 0f;
             UpdateUI();
@@ -95,8 +96,14 @@ namespace Project.Core
 
         private void OnDisable()
         {
+            if (_signalBus != null)
+            {
+                _signalBus.Unsubscribe<BonusCollectedSignal>(OnBonusCollected);
+            }
+
             if (_player != null) _player.OnPlayerDied -= HandleGameOver;
-         }
+
+        }
         
         private void Update()
         {
@@ -224,6 +231,31 @@ namespace Project.Core
             PlayerPrefs.SetInt("TotalCoins", TotalCoins);
             PlayerPrefs.Save();
             UpdateUI();
+        }
+
+        private void OnBonusCollected(BonusCollectedSignal signal)
+        {
+            switch (signal.Type)
+            {
+                case Bonus.BonusType.Magnet:
+                    Magnet magnet = _player.GetComponent<Magnet>();
+                    if (magnet != null) magnet.ActivateTemporary(5f);
+                    break;
+
+                case Bonus.BonusType.Shield:
+                    Shield shield = _player.GetComponent<Shield>();
+                    if (shield != null) 
+                    { 
+                    }
+                    break;
+
+                case Bonus.BonusType.Boost:
+                    PlayerMovement movement = _player.GetComponent<PlayerMovement>();
+                    if (movement != null) 
+                    { 
+                    }
+                    break;
+            }
         }
 
         //Метод для списания монет
