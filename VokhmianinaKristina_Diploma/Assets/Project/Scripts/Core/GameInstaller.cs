@@ -20,6 +20,7 @@ namespace Project.Core
         [Header("Bonus Prefabs")]
         [SerializeField] private GameObject _magnetBonusPrefab;
         [SerializeField] private GameObject _shieldBonusPrefab;
+        [SerializeField] private GameObject _boostBonusPrefab;
         public override void InstallBindings()
         {
             SignalBusInstaller.Install(Container);
@@ -64,6 +65,11 @@ namespace Project.Core
                 .WithInitialSize(3)
                 .FromComponentInNewPrefab(_shieldBonusPrefab)
                 .UnderTransformGroup("Pool_ShieldBonus");
+
+            Container.BindMemoryPool<Bonus, BoostBonusPool>()
+                .WithInitialSize(3)
+                .FromComponentInNewPrefab(_boostBonusPrefab)
+                .UnderTransformGroup("Pool_BoostBonus");
 
         }
     }

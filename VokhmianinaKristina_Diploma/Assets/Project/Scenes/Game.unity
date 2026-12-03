@@ -2942,6 +2942,7 @@ MonoBehaviour:
   _coinPrefab: {fileID: 8845587914979613986, guid: 2743ab433aaf3f845999383859a35b53, type: 3}
   _magnetBonusPrefab: {fileID: 7400859573546594727, guid: 5b41fa6e2e57eb043bcc87ad961ed4d9, type: 3}
   _shieldBonusPrefab: {fileID: 970856129829243640, guid: d23b73c7b0e4bef45affcda11d7f7a5a, type: 3}
+  _boostBonusPrefab: {fileID: 4190217252788610620, guid: 603e5f57c10155a4f8ce104c30b43fa0, type: 3}
 --- !u!4 &974994730
 Transform:
   m_ObjectHideFlags: 0

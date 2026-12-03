@@ -249,11 +249,12 @@ namespace Project.Core
                         shield.ActivateTemporary(5f);
                     }
                     break;
-
+                
                 case Bonus.BonusType.Boost:
                     PlayerMovement movement = _player.GetComponent<PlayerMovement>();
                     if (movement != null) 
-                    { 
+                    {
+                        movement.ActivateBoost(5f); //Ускорение на 5 секунд
                     }
                     break;
             }

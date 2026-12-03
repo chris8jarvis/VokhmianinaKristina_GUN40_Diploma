@@ -27,6 +27,9 @@ namespace Project.Player
         private int _currentLane = 1;
         private float _currentSpeed;
         private float _verticalVelocity;
+        private float _baseForwardSpeed;
+        private float _boostTimer = 0f;
+        private bool _isBoosted = false;
 
         private SlideCommand _activeSlideCommand;
         private float _normalHeight;
@@ -47,11 +50,23 @@ namespace Project.Player
             _currentSpeed = forwardSpeed;
             _normalHeight = _controller.height;
             _shield = GetComponent<Shield>();
+            _baseForwardSpeed = forwardSpeed;
         }
 
         private void Update()
         {
+            if (_isBoosted)
+            {
+                _boostTimer -= Time.deltaTime;
+                if (_boostTimer <= 0)
+                {
+                    _isBoosted = false;
+                    _currentSpeed = _baseForwardSpeed;
+                }
+            }
+
             if (IsDead) return;
+
             //Движение вперед (ускорение)
             _currentSpeed += acceleration * Time.deltaTime;
             Vector3 moveVector = Vector3.forward * _currentSpeed;
@@ -113,6 +128,14 @@ namespace Project.Player
             IsDead = true;
             OnPlayerDied?.Invoke();
             //Debug.Log("Player died");
+        }
+        public void ActivateBoost(float duration, float multiplier = 2f)
+        {
+            if (_isBoosted) return;
+            
+            _isBoosted = true;
+            _boostTimer = duration;
+            _currentSpeed = _baseForwardSpeed * multiplier; //Увеличиваем скорость
         }
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
