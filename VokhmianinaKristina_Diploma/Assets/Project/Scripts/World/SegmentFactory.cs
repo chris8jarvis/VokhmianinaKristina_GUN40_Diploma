@@ -11,7 +11,8 @@ namespace Project.World
         private readonly SlideObstacle.Pool _slidePool;
         private readonly Coin.Pool _coinPool;
         private readonly float _laneDistance = 3f;
-        private readonly Bonus.Pool _bonusPool;
+        private readonly MagnetBonusPool _magnetPool;
+        private readonly ShieldBonusPool _shieldPool;
 
         
         public SegmentFactory(
@@ -19,13 +20,15 @@ namespace Project.World
         HighObstacle.Pool highPool,
         SlideObstacle.Pool slidePool,
         Coin.Pool coinPool,
-        Bonus.Pool bonusPool)
+        MagnetBonusPool magnetPool,
+        ShieldBonusPool shieldPool)
         {
             _lowPool = lowPool;
             _highPool = highPool;
             _slidePool = slidePool;
             _coinPool = coinPool;
-            _bonusPool = bonusPool;
+            _magnetPool = magnetPool;
+            _shieldPool = shieldPool;
         }
 
         //Метод, выдающий препятствия
@@ -93,18 +96,23 @@ namespace Project.World
             }
 
             //Спавн бонусов
-            if (Random.Range(0f, 1f) < 0.1f)
+            if (Random.Range(0f, 1f) < 0.2f)
             {
-                Bonus bonus = _bonusPool.Spawn();
+                bool isMagnet = Random.Range(0, 2) == 0; 
+                
+                Bonus bonus = null;
+                
+                if (isMagnet)
+                    bonus = _magnetPool.Spawn();
+                else
+                    bonus = _shieldPool.Spawn();
+
                 int bonusLane = Random.Range(0, 3);
                 float bonusX = (bonusLane - 1) * _laneDistance;
                 
                 bonus.transform.position = new Vector3(bonusX, 1f, segmentTransform.position.z + zPosition + 10f);
                 
-                if (segment != null) 
-                {
-                    segment.AddObject(bonus);
-                }
+                if (segment != null) segment.AddObject(bonus);
             }
         }
     }

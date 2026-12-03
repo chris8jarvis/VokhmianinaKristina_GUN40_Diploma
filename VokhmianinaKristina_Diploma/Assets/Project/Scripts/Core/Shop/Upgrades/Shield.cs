@@ -39,6 +39,16 @@ namespace Project.Core.Upgrades
             return true;
         }
 
+        //Метод бонуса щита
+        public void ActivateTemporary(float duration)
+        {
+            if (IsActive) return; //Если уже активен, заново не включаем
+
+            IsActive = true;
+            _timer = duration;
+            Debug.Log($"Щит (бонус) активирован на {duration} секунд");
+        }
+
         private void Update()
         {
             if (!IsActive) return;

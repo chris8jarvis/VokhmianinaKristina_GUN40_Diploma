@@ -244,8 +244,9 @@ namespace Project.Core
 
                 case Bonus.BonusType.Shield:
                     Shield shield = _player.GetComponent<Shield>();
-                    if (shield != null) 
-                    { 
+                    if (shield != null)
+                    {
+                        shield.ActivateTemporary(5f);
                     }
                     break;
 

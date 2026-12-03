@@ -19,11 +19,13 @@ namespace Project.Core
         //Префабы бонусов
         [Header("Bonus Prefabs")]
         [SerializeField] private GameObject _magnetBonusPrefab;
+        [SerializeField] private GameObject _shieldBonusPrefab;
         public override void InstallBindings()
         {
             SignalBusInstaller.Install(Container);
 
             Container.DeclareSignal<CoinCollectedSignal>();
+            Container.DeclareSignal<BonusCollectedSignal>();
 
             Container.Bind<PlayerInputHandler>().FromComponentInHierarchy().AsSingle();
             Container.Bind<PlayerMovement>().FromComponentInHierarchy().AsSingle();
@@ -53,12 +55,15 @@ namespace Project.Core
                 .FromComponentInNewPrefab(_slideObstaclePrefab)
                 .UnderTransformGroup("Pool_Slide");
 
-                Container.BindMemoryPool<Bonus, Bonus.Pool>()
-                .WithInitialSize(5)
+            Container.BindMemoryPool<Bonus, MagnetBonusPool>()
+                .WithInitialSize(3)
                 .FromComponentInNewPrefab(_magnetBonusPrefab)
-                .UnderTransformGroup("Pool_Bonuses");
+                .UnderTransformGroup("Pool_MagnetBonus");
 
-            Container.DeclareSignal<BonusCollectedSignal>();
+            Container.BindMemoryPool<Bonus, ShieldBonusPool>()
+                .WithInitialSize(3)
+                .FromComponentInNewPrefab(_shieldBonusPrefab)
+                .UnderTransformGroup("Pool_ShieldBonus");
 
         }
     }

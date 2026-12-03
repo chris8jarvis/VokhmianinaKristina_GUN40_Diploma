@@ -119,12 +119,19 @@ namespace Project.Player
         {
             if (hit.gameObject.name.Contains("Obstacle") || hit.gameObject.CompareTag("Obstacle"))
             {
-                //Если щит активировался (или уже активен) — урона нет
-                if (_shield != null && _shield.TryActivateShield())
+                //Если щит активен (например от бонуса), игнорируем урон
+                if (_shield != null && _shield.IsActive) 
                 {
                     return; 
                 }
-                
+
+                //Если щит не активен, но есть купленный в магазине (TryActivateShield)
+                if (_shield != null && _shield.TryActivateShield())
+                {
+                    return;
+                }
+
+                //Если щита нет, умираем
                 Die();
             }
         }
