@@ -2,9 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Project.World;
+using Project.Core.Upgrades;
 
 public class BonusCollectedSignal
 {
-    public Bonus.BonusType Type;
-    public BonusCollectedSignal(Bonus.BonusType type) { Type = type; }
+    public IBonusEffect Effect;
+    public BonusCollectedSignal(IBonusEffect effect) { Effect = effect; }
 }

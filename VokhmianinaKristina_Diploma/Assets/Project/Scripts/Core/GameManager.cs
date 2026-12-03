@@ -235,29 +235,30 @@ namespace Project.Core
 
         private void OnBonusCollected(BonusCollectedSignal signal)
         {
-            switch (signal.Type)
-            {
-                case Bonus.BonusType.Magnet:
-                    Magnet magnet = _player.GetComponent<Magnet>();
-                    if (magnet != null) magnet.ActivateTemporary(5f);
-                    break;
+            signal.Effect.Apply(_player);
+            // switch (signal.Type)
+            // {
+            //     case Bonus.BonusType.Magnet:
+            //         Magnet magnet = _player.GetComponent<Magnet>();
+            //         if (magnet != null) magnet.ActivateTemporary(5f);
+            //         break;
 
-                case Bonus.BonusType.Shield:
-                    Shield shield = _player.GetComponent<Shield>();
-                    if (shield != null)
-                    {
-                        shield.ActivateTemporary(5f);
-                    }
-                    break;
+            //     case Bonus.BonusType.Shield:
+            //         Shield shield = _player.GetComponent<Shield>();
+            //         if (shield != null)
+            //         {
+            //             shield.ActivateTemporary(5f);
+            //         }
+            //         break;
                 
-                case Bonus.BonusType.Boost:
-                    PlayerMovement movement = _player.GetComponent<PlayerMovement>();
-                    if (movement != null) 
-                    {
-                        movement.ActivateBoost(5f); //Ускорение на 5 секунд
-                    }
-                    break;
-            }
+            //     case Bonus.BonusType.Boost:
+            //         PlayerMovement movement = _player.GetComponent<PlayerMovement>();
+            //         if (movement != null) 
+            //         {
+            //             movement.ActivateBoost(5f); //Ускорение на 5 секунд
+            //         }
+            //         break;
+            // }
         }
 
         //Метод для списания монет
