@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using Zenject;
+using Project.Core;
 
 namespace Project.Core.Shop
 {
@@ -10,17 +11,19 @@ namespace Project.Core.Shop
         public event Action OnShopUpdated;
 
         private GameManager _gameManager; //Ссылка на GameManager
+        private SaveService _saveService;
 
         [Inject]
-        public void Construct(GameManager gameManager)
+        public void Construct(GameManager gameManager, SaveService saveService)
         {
             _gameManager = gameManager;
+            _saveService = saveService;
         }
 
         //Получить текущий уровень апгрейда
         public int GetLevel(UpgradeData data)
         {
-            return PlayerPrefs.GetInt(data.UpgradeName + "_Level", 0);
+            return _saveService.GetUpgradeLevel(data.UpgradeName);
         }
 
         //Получить цену следующего уровня
@@ -46,8 +49,7 @@ namespace Project.Core.Shop
                 _gameManager.SpendCoins(price);
                 
                 //Повышаем уровень и сохраняем
-                PlayerPrefs.SetInt(data.UpgradeName + "_Level", level + 1);
-                PlayerPrefs.Save();
+                _saveService.SetUpgradeLevel(data.UpgradeName, level + 1);
 
                 OnShopUpdated?.Invoke(); //Обновление
                 return true;

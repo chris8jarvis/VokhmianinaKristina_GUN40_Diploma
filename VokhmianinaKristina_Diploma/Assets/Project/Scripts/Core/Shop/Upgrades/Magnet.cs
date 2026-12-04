@@ -1,6 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
 using Project.World;
+using Zenject;
+using Project.Core;
 
 namespace Project.Player
 {
@@ -9,6 +11,7 @@ namespace Project.Player
         [Header("Magnet Settings")]
         [SerializeField] private float _baseRadius = 5f; 
         [SerializeField] private float _pullSpeed = 20f; 
+        [Inject] private SaveService _saveService; 
 
         private float _temporaryTimer = 0f; //Таймер для временного бонуса
         private bool _isTemporaryActive = false; //Флаг, что бонус активен
@@ -17,7 +20,7 @@ namespace Project.Player
 
         private void Start()
         {
-            int magnetLevel = PlayerPrefs.GetInt("Magnet_Level", 0);
+            int magnetLevel = _saveService.GetUpgradeLevel("Magnet");
 
             if (magnetLevel > 0)
             {
@@ -54,6 +57,10 @@ namespace Project.Player
                 if (_temporaryTimer <= 0)
                 {
                     _isTemporaryActive = false;
+                    int magnetLevel = _saveService.GetUpgradeLevel("Magnet");
+                    if (magnetLevel > 0)
+                        _currentRadius = _baseRadius + (magnetLevel * 1.5f);
+                    else
                     _currentRadius = 0f;
                     Debug.Log("Временный магнит закончился");
                 }
@@ -90,6 +97,7 @@ namespace Project.Player
 
         public void SetRadius(float newRadius)
         {
+            if (_isTemporaryActive) return;
             _currentRadius = newRadius;
         }
     }

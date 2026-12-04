@@ -44,13 +44,15 @@ namespace Project.Core
         private GameOverState _gameOverState;
         private SignalBus _signalBus;
         private PlayerInputHandler _playerInputHandler;
+        private SaveService _saveService;
 
         [Inject]
-        public void Construct(PlayerMovement player, SignalBus signalBus, PlayerInputHandler inputHandler)
+        public void Construct(PlayerMovement player, SignalBus signalBus, PlayerInputHandler inputHandler, SaveService saveService)
         {
             _player = player;
             _signalBus = signalBus;
             _playerInputHandler = inputHandler;
+            _saveService = saveService;
         }
 
          private void Awake()
@@ -69,12 +71,11 @@ namespace Project.Core
             _player.enabled = false;
 
             //Загружаем рекорд из сохранений при старте
-            HighScore = PlayerPrefs.GetInt("HighScore", 0);
+            HighScore =  _saveService.GetHighScore();
             if (_highScoreText != null) _highScoreText.text = $"Record: {HighScore}";
 
             //Загрузка кошелька
-            TotalCoins = PlayerPrefs.GetInt("TotalCoins", 0);
-
+            TotalCoins = _saveService.GetTotalCoins();
             //Обнуление монет для текущего забега
             Coins = 0; 
 
@@ -186,9 +187,7 @@ namespace Project.Core
 
         public void ResetProgress()
         {
-            PlayerPrefs.DeleteAll(); //Удаляем все сохранения
-            PlayerPrefs.Save();
-            //Debug.Log("Прогресс сброшен");
+            _saveService.ResetProgress(); //Удаляем все сохранения
 
             //Перезагружаем сцену, чтобы обновить UI
             RestartGame(); 
@@ -213,11 +212,7 @@ namespace Project.Core
             Coins += amount;
             TotalCoins += amount;
 
-
-            // Coins++; //Увеличение текущих монет
-            // TotalCoins++; //Увеличение кошелька
-            PlayerPrefs.SetInt("TotalCoins", TotalCoins);
-            PlayerPrefs.Save();
+            _saveService.SetTotalCoins(TotalCoins);
             UpdateUI();
         }
 
@@ -253,8 +248,7 @@ namespace Project.Core
         public void SpendCoins(int amount)
         {
             TotalCoins -= amount;
-            PlayerPrefs.SetInt("TotalCoins", TotalCoins);
-            PlayerPrefs.Save();
+            _saveService.SetTotalCoins(TotalCoins);
             UpdateUI();
         }
         private void HandleGameOver()
@@ -266,9 +260,7 @@ namespace Project.Core
             if (Score > HighScore)
             {
                 HighScore = Score;
-                PlayerPrefs.SetInt("HighScore", HighScore);
-                PlayerPrefs.Save();
-                //Debug.Log("Новый рекорд");
+                _saveService.SetHighScore(HighScore);
             }
 
             if (_highScoreText != null) 

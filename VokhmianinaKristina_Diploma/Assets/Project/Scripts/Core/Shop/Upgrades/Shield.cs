@@ -1,5 +1,7 @@
 using UnityEngine;
-using Cysharp.Threading.Tasks; 
+using Cysharp.Threading.Tasks;
+using Zenject;
+using Project.Core; 
 
 namespace Project.Core.Upgrades
 {
@@ -9,11 +11,12 @@ namespace Project.Core.Upgrades
         private int _shieldLevel = 0;
         private float _timer = 0f; //Таймер обратного отсчета
         private bool _wasUsed = false;
+        [Inject] private SaveService _saveService;
 
         private void Start()
         {
             //Читаем уровень из сохранений
-            _shieldLevel = PlayerPrefs.GetInt("Shield_Level", 0);
+            _shieldLevel = _saveService.GetUpgradeLevel("Shield");
         }
 
         //Метод для обновления уровня

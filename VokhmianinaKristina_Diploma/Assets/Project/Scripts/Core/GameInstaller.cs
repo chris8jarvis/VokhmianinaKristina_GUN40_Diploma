@@ -35,6 +35,7 @@ namespace Project.Core
             
             Container.Bind<GameManager>().FromComponentInHierarchy().AsSingle();
             Container.Bind<ShopService>().AsSingle();
+            Container.Bind<SaveService>().AsSingle();
 
             Container.BindMemoryPool<Coin, Coin.Pool>()
                 .WithInitialSize(100)
