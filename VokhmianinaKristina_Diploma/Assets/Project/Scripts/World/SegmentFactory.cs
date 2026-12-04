@@ -14,6 +14,9 @@ namespace Project.World
         private readonly MagnetBonusPool _magnetPool;
         private readonly ShieldBonusPool _shieldPool;
         private readonly BoostBonusPool _boostPool;
+        private GameObject _lowPrefab;
+        private GameObject _highPrefab;
+        private GameObject _slidePrefab;
 
         
         public SegmentFactory(
@@ -34,6 +37,13 @@ namespace Project.World
             _boostPool = boostPool;
         }
 
+        public void SetPrefabs(GameObject low, GameObject high, GameObject slide)
+        {
+            _lowPrefab = low;
+            _highPrefab = high;
+            _slidePrefab = slide;
+        }
+
         //Метод, выдающий препятствия
         public void PopulateSegment(Transform segmentTransform, float zPosition, IZoneStrategy zoneStrategy)
         {
@@ -51,33 +61,25 @@ namespace Project.World
             }
 
             //Спавн препятствий
-            int randomLane = Random.Range(0, 3); 
-            float xPosition = (randomLane - 1) * _laneDistance;
-
-            Obstacle obstacle = null;
-
-            //Проверяем, какая у нас зона, выбираем пул
-            if (zoneStrategy is CityZone)
+            GameObject[] allowedPrefabs = zoneStrategy.GetObstaclePrefabs();
+    
+            if (allowedPrefabs.Length > 0)
             {
-                //В городе: Low или High (0 или 1)
-                int type = Random.Range(0, 2); 
-                if (type == 0) obstacle = _lowPool.Spawn();
-                else obstacle = _highPool.Spawn();
-            }
-            else if (zoneStrategy is CaveZone)
-            {
-                //В пещере: High или Slide (1 или 2)
-                int type = Random.Range(1, 3); 
-                if (type == 1) obstacle = _highPool.Spawn();
-                else obstacle = _slidePool.Spawn();
-            }
+                GameObject selectedPrefab = allowedPrefabs[Random.Range(0, allowedPrefabs.Length)];
+                Obstacle obstacle = null;
 
-            if (obstacle != null)
-            {
-                obstacle.transform.position = new Vector3(xPosition, obstacle.transform.position.y, segmentTransform.position.z + zPosition);
-                if (segment != null) 
+                if (selectedPrefab == _lowPrefab) obstacle = _lowPool.Spawn();
+                else if (selectedPrefab == _highPrefab) obstacle = _highPool.Spawn();
+                else if (selectedPrefab == _slidePrefab) obstacle = _slidePool.Spawn();
+
+                if (obstacle != null)
                 {
-                    segment.AddObject(obstacle);
+                    int randomLane = Random.Range(0, 3);
+                    float xPosition = (randomLane - 1) * _laneDistance;
+                    
+                    obstacle.transform.position = new Vector3(xPosition, obstacle.transform.position.y, segmentTransform.position.z + zPosition);
+                    
+                    if (segment != null) segment.AddObject(obstacle);
                 }
             }
 
@@ -86,7 +88,7 @@ namespace Project.World
             for (int i = 0; i < coinCount; i++)
             {
                 int coinLane = Random.Range(0, 3);
-                if (coinLane == randomLane) coinLane = (coinLane + 1) % 3;
+                //if (coinLane == randomLane) coinLane = (coinLane + 1) % 3;
                 float coinX = (coinLane - 1) * _laneDistance;
                 
                 Coin coin = _coinPool.Spawn();

@@ -9,10 +9,10 @@ namespace Project.World
     {
         [Header("Settings")]
         [SerializeField] private GameObject _segmentPrefab;
-        [SerializeField] private int _poolSize = 5; //Сколько сегментов в пуле
-        [SerializeField] private float _segmentLength = 20f; //Длина одного сегмента
-        [SerializeField] private Transform _player; //Ссылка на игрока
-        [SerializeField] private Light _directionalLight; //Ссылка на освещение
+        [SerializeField] private int _poolSize = 5;
+        [SerializeField] private float _segmentLength = 20f;
+        [SerializeField] private Transform _player;
+        [SerializeField] private Light _directionalLight;
         
         [Header("City Zone Prefabs")]
         [SerializeField] private GameObject _cityLowPrefab;
@@ -23,17 +23,16 @@ namespace Project.World
         [SerializeField] private GameObject _caveSlidePrefab;
 
         private List<GameObject> _segmentPool = new List<GameObject>();
-        private float _spawnZ = 0f; //Где создаем следующий сегмент
+        private float _spawnZ = 0f;
         private SegmentFactory _segmentFactory;
         private IZoneStrategy _currentStrategy;
-        private float _distanceToNextZone = 100f; //Через сколько метров сменится зона
-        private float _currentZoneDistance = 0f;
+        private float _timeToNextZone = 60f;
+        private float _currentZoneTime = 0f;
         private bool _isCityZone = true;
 
         [Inject]
         public void Construct(PlayerMovement playerMovement, SegmentFactory segmentFactory)
         {
-            //Через Zenject получаем доступ к игроку
             _player = playerMovement.transform;
             _segmentFactory = segmentFactory;
             playerMovement.OnPlayerDied += StopGame; 
@@ -41,15 +40,17 @@ namespace Project.World
 
         private void Start()
         {
+            //Передаем префабы в фабрику
+            _segmentFactory.SetPrefabs(_cityLowPrefab, _cityHighPrefab, _caveSlidePrefab);
+
+            //Очищаем пул сегментов (на всякий случай)
             foreach (var segment in _segmentPool)
             {
                 Segment segComponent = segment.GetComponent<Segment>();
-                if (segComponent != null) 
-                {
-                    segComponent.Clear();
-                }
+                if (segComponent != null) segComponent.Clear();
             }
-            //Создаем пул сегментов заранее (они выключены)
+
+            //Создаем пул сегментов
             for (int i = 0; i < _poolSize; i++)
             {
                 GameObject segment = Instantiate(_segmentPrefab, transform);
@@ -57,14 +58,16 @@ namespace Project.World
                 _segmentPool.Add(segment);
             }
 
-            //Ставим первые сегменты на сцену
+            //Инициализируем начальную стратегию (Город)
+            _currentStrategy = new CityZone(_cityLowPrefab, _cityHighPrefab);
+            _directionalLight.color = _currentStrategy.GetLightColor();
+            RenderSettings.fog = false;
+
+            //Ставим первые сегменты
             for (int i = 0; i < _poolSize; i++)
             {
                 SpawnNextSegment();
             }
-            _currentStrategy = new CityZone(_cityLowPrefab, _cityHighPrefab);
-            _directionalLight.color = _currentStrategy.GetLightColor();
-            RenderSettings.fog = false;
         }
 
         private void Update()
@@ -78,12 +81,13 @@ namespace Project.World
             //Возвращаем старые сегменты в пул
             ReturnOldSegments();
 
-            _currentZoneDistance = _player.position.z;
+            //Смена зон по времени (60 секунд)
+            _currentZoneTime += Time.deltaTime;
 
-            if (_currentZoneDistance > _distanceToNextZone)
+            if (_currentZoneTime >= _timeToNextZone)
             {
-                _distanceToNextZone += 100f;
-                _isCityZone = !_isCityZone; //Переключаем зону
+                _currentZoneTime = 0f;
+                _isCityZone = !_isCityZone;
 
                 if (_isCityZone)
                 {
@@ -102,18 +106,13 @@ namespace Project.World
                     RenderSettings.fogDensity = 0.05f;
                     Debug.Log("Переход в зону пещер");
                 }
-
-                //Меняем освещение
-                _directionalLight.color = _currentStrategy.GetLightColor();
             }
         }
 
         private void SpawnNextSegment()
         {
-            //Ищем неактивный сегмент в пуле
             GameObject segment = _segmentPool.Find(s => !s.activeSelf);
 
-            //Если все сегменты заняты (не хватило пула), создаем новый
             if (segment == null)
             {
                 segment = Instantiate(_segmentPrefab, transform);
@@ -121,25 +120,21 @@ namespace Project.World
             }
 
             segment.transform.position = new Vector3(0, 0, _spawnZ);
-
             segment.SetActive(true);
 
-             _segmentFactory.PopulateSegment(segment.transform, 0f, _currentStrategy);
+            _segmentFactory.PopulateSegment(segment.transform, 0f, _currentStrategy);
 
             _spawnZ += _segmentLength;
         }
+
         private void ReturnOldSegments()
         {
             foreach (GameObject segmentObj in _segmentPool)
             {
                 if (segmentObj.activeSelf && segmentObj.transform.position.z < _player.position.z - 30f)
                 {
-                    //Возвращаем все объекты в пул через скрипт Segment
                     Segment segment = segmentObj.GetComponent<Segment>();
-                    if (segment != null)
-                    {
-                        segment.Clear();
-                    }
+                    if (segment != null) segment.Clear();
                     
                     segmentObj.SetActive(false);
                 }
