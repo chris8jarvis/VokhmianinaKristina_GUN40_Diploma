@@ -11,6 +11,8 @@ namespace Project.Player
         public bool MoveRightPressed {get; private set; }
         public ICommand JumpCommand { get; private set; }
         public bool SlideRequested { get; private set; }
+        public bool PausePressed { get; private set; }
+        public bool RestartHeld { get; private set; }
 
         private void Awake()
         {
@@ -21,6 +23,9 @@ namespace Project.Player
             
             _inputActions.Player.Jump.performed += ctx => JumpCommand = new JumpCommand();
             _inputActions.Player.Slide.performed += ctx => SlideRequested = true;
+
+            _inputActions.Player.Pause.performed += ctx => PausePressed = true;
+            _inputActions.Player.Restart.performed += ctx => RestartHeld = true;
         }
 
         private void OnEnable() => _inputActions.Enable();
@@ -31,6 +36,8 @@ namespace Project.Player
             MoveLeftPressed = false;
             MoveRightPressed = false;
             SlideRequested = false;
+            PausePressed = false;
+            RestartHeld = false;
         }
 
         public void ClearJumpCommand() => JumpCommand = null;

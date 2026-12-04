@@ -36,19 +36,21 @@ namespace Project.Core
         public bool IsGameOver { get; private set; } = false;//Флаг, что игра окончена
         private PlayerMovement _player; //Ссылка на игрока (внедряем через Zenject)
         private float _startZ; //Запоминаем позицию игрока
-        private float _restartTimer = 0f;
+        //private float _restartTimer = 0f;
         private GameStateMachine _stateMachine; //Машина состояний
         // Ссылки на состояния
         private PlayState _playState;
         private PauseState _pauseState;
         private GameOverState _gameOverState;
         private SignalBus _signalBus;
+        private PlayerInputHandler _playerInputHandler;
 
         [Inject]
-        public void Construct(PlayerMovement player, SignalBus signalBus)
+        public void Construct(PlayerMovement player, SignalBus signalBus, PlayerInputHandler inputHandler)
         {
             _player = player;
             _signalBus = signalBus;
+            _playerInputHandler = inputHandler;
         }
 
          private void Awake()
@@ -114,30 +116,16 @@ namespace Project.Core
             Score = Mathf.Max(0, Mathf.FloorToInt(distance));
             UpdateUI();
 
-            //Обработка паузы (TAB)
-            if (Input.GetKeyDown(KeyCode.Tab))
+            //Пауза и рестарт
+
+            if (_playerInputHandler.PausePressed)
             {
                 TogglePause();
             }
 
-            //Хоткей рестарта (зажатие ~ на 1-2 секунды)
-            if (Input.GetKeyDown(KeyCode.BackQuote)) //BackQuote = клавиша ~ (тильда)
+            if (_playerInputHandler.RestartHeld)
             {
-                _restartTimer = 0f; //Начинаем отсчет
-            }
-
-            if (Input.GetKey(KeyCode.BackQuote)) //Если клавиша зажата
-            {
-                _restartTimer += Time.unscaledDeltaTime; //Считаем время (unscaled, чтобы работало даже на паузе)
-
-                if (_restartTimer >= 1.5f) //Если держим 1.5 секунды
-                {
-                    RestartGame();
-                }
-            }
-            else
-            {
-                _restartTimer = 0f; //Если отпустили — сбрасываем таймер
+                RestartGame();
             }
         }
 
