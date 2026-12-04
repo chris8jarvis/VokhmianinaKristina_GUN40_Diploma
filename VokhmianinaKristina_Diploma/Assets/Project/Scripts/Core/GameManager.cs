@@ -65,8 +65,8 @@ namespace Project.Core
         }
         private void Start()
         {
-            FindObjectsOfType<Obstacle>().ToList().ForEach(o => o.Despawn());
-            FindObjectsOfType<Coin>().ToList().ForEach(c => c.Despawn());
+            // FindObjectsOfType<Obstacle>().ToList().ForEach(o => o.Despawn());
+            // FindObjectsOfType<Coin>().ToList().ForEach(c => c.Despawn());
 
             _player.enabled = false;
 

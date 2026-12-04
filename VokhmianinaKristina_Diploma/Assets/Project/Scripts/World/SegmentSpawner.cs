@@ -41,6 +41,14 @@ namespace Project.World
 
         private void Start()
         {
+            foreach (var segment in _segmentPool)
+            {
+                Segment segComponent = segment.GetComponent<Segment>();
+                if (segComponent != null) 
+                {
+                    segComponent.Clear();
+                }
+            }
             //Создаем пул сегментов заранее (они выключены)
             for (int i = 0; i < _poolSize; i++)
             {
